@@ -1,0 +1,3 @@
+# 26.2 renamed or moved these. Applied after the 1.21.11 and 26.1 renames (regex => replacement).
+Minecraft\.getInstance\(\)\.setScreen\( => Minecraft.getInstance().gui.setScreen(
+^(\s*)state\.distanceToCameraSq, e\.getCameraRenderState\(\)\); => $1e.getCameraRenderState());

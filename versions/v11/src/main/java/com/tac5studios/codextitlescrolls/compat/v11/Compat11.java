@@ -1,0 +1,52 @@
+package com.tac5studios.codextitlescrolls.compat.v11;
+
+import com.tac5studios.codextitlescrolls.compat.Compat;
+import com.tac5studios.codextitlescrolls.data.PlayerTitleData;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.attachment.AttachmentType;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+/** Minecraft 1.21.11. */
+@SuppressWarnings("unused") // loaded by name in V
+public final class Compat11 implements Compat {
+
+    @Override
+    public Set<String> keys(CompoundTag tag) {
+        return tag.keySet();
+    }
+
+    @Override
+    public AttachmentType<PlayerTitleData> playerTitles() {
+        return AttachmentType.builder(PlayerTitleData::empty).serialize(PlayerTitleData.MAP_CODEC).copyOnDeath().build();
+    }
+
+    @Override
+    public Optional<UUID> cachedId(MinecraftServer server, String name) {
+        return server.services().nameToIdCache().get(name).map(NameAndId::id);
+    }
+
+    @Override
+    public boolean hasOp(CommandSourceStack source, int level) {
+        return opLevel(source.permissions(), level);
+    }
+
+    @Override
+    public boolean hasOp(Player player, int level) {
+        return opLevel(player.permissions(), level);
+    }
+
+    /** 1.21.11 checks op levels through permission sets instead of a number. */
+    private static boolean opLevel(PermissionSet permissions, int level) {
+        return permissions.hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(level)));
+    }
+}

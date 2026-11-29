@@ -1,10 +1,25 @@
 # Codex: Title Scrolls
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x-E68A2E?style=for-the-badge) ![Side](https://img.shields.io/badge/Side-Client%20%26%20Server-5865F2?style=for-the-badge) ![Type](https://img.shields.io/badge/Type-Quality%20of%20Life-8A2BE2?style=for-the-badge) [![Source](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Telmarine/Codex-Title-Scrolls)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1--26.3-62B47A?style=for-the-badge) ![NeoForge](https://img.shields.io/badge/NeoForge-21.1.x--26.3.x-E68A2E?style=for-the-badge) ![Side](https://img.shields.io/badge/Side-Client%20%26%20Server-5865F2?style=for-the-badge) ![Type](https://img.shields.io/badge/Type-Quality%20of%20Life-8A2BE2?style=for-the-badge) [![Source](https://img.shields.io/badge/Source-GitHub-181717?style=for-the-badge&logo=github)](https://github.com/Telmarine/Codex-Title-Scrolls)
 
 Players find a Title Scroll in loot, right-click it to unlock a title, then open `/title` to see their collection and pick the title they want to wear. Titles they haven't found yet show as "?" with no name, rarity or flavor text.
 
 No titles are built in. Every title is a small JSON file in `config/titlescrolls/titles/`, so each server writes its own.
+
+## Versions
+
+Every jar has the same features, configs and commands. Grab the one for your Minecraft version. Server and players need the same jar.
+
+| Minecraft | Jar |
+| --- | --- |
+| 1.21.1 | `codex_title_scrolls-<version>.jar` |
+| 1.21.3 - 1.21.10 | `codex_title_scrolls-<version>-1.21.3-10.jar` |
+| 1.21.11 | `codex_title_scrolls-<version>-1.21.11.jar` |
+| 26.1.x | `codex_title_scrolls-<version>-26.1.jar` |
+| 26.2.x | `codex_title_scrolls-<version>-26.2.jar` |
+| 26.3.x | `codex_title_scrolls-<version>-26.3.jar` |
+
+1.21.2 isn't supported (NeoForge only had beta builds for it).
 
 ## Features
 
@@ -182,7 +197,12 @@ Title Scrolls works without either.
 
 ## Building
 
-Targets NeoForge 1.21.1 and Java 21. Build it in IntelliJ. The jar is written to `build/libs/`.
+All jars land in `build/libs/`.
+
+- 1.21.1: `gradlew build`
+- 1.21.3 and up: `gradlew -p versions assemble` (the 26.x jars need JDK 25; Gradle downloads it if it's missing)
+
+The 1.21.1 code is in `src/`. The newer versions share the code in `versions/common`; the calls that differ per version are in `versions/v3`, `v5`, `v6`, `v7`, `v9`, `v11` and `v26`, and the rename lists for 1.21.11 and 26.x are in `versions/common11` and `versions/mc26_*`.
 
 ## License
 

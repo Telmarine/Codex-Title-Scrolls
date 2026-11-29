@@ -1,0 +1,13 @@
+# 26.1 renamed or moved these. Applied after ../common11/renames.txt (regex => replacement).
+# The first two lines point the version check at the 26.x calls (versions/v26).
+"v11\.Compat11" => "v26.Compat26"
+"v11\.Client11" => "v26.Client26"
+\bGuiGraphics\b => GuiGraphicsExtractor
+public void render\(@Nonnull GuiGraphicsExtractor => public void extractRenderState(@Nonnull GuiGraphicsExtractor
+\bsuper\.render\( => super.extractRenderState(
+\bgraphics\.drawCenteredString\( => graphics.centeredText(
+\bgraphics\.renderItem\( => graphics.item(
+public ScrollLootModifier\(LootItemCondition\[\] conditions\) => public ScrollLootModifier(LootItemCondition[] conditions, int priority)
+\bsuper\(conditions\); => super(conditions, priority);
+player\.displayClientMessage\(message, false\) => player.sendSystemMessage(message)
+player\.displayClientMessage\(message, true\) => player.sendOverlayMessage(message)
