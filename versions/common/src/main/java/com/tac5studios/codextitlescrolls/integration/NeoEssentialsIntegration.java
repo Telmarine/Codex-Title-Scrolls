@@ -1,7 +1,6 @@
 package com.tac5studios.codextitlescrolls.integration;
 
 import com.tac5studios.codextitlescrolls.TitleScrolls;
-import com.tac5studios.codextitlescrolls.data.TitleDefinition;
 import com.tac5studios.codextitlescrolls.registry.ModAttachments;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -51,7 +50,7 @@ public class NeoEssentialsIntegration {
         var data = player.getData(ModAttachments.PLAYER_TITLES.get());
         return data.activeTitle()
                 .flatMap(TitleScrolls.TITLE_REGISTRY::get)
-                .map(TitleDefinition::display)
+                .map(def -> com.tac5studios.codextitlescrolls.deco.Deco.withoutIcons(def.display()))
                 .orElse("");
     }
 

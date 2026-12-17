@@ -39,14 +39,15 @@ public record OpenTitleScreenPayload(List<TitleEntry> titles, List<String> unloc
     /**
      * One slot in the menu. Every title is sent so the menu can draw a "?" slot for the ones
      * the player hasn't found, but for those the server leaves display, rarity and flavor
-     * text empty (see TitleCommand), so nothing can be read ahead of time.
+     * text and look empty (see TitleCommand), so nothing can be read ahead of time. look = Look JSON.
      */
-    public record TitleEntry(String id, String display, String rarity, String flavorText) {
+    public record TitleEntry(String id, String display, String rarity, String flavorText, String look) {
         public static final StreamCodec<RegistryFriendlyByteBuf, TitleEntry> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8, TitleEntry::id,
                 ByteBufCodecs.STRING_UTF8, TitleEntry::display,
                 ByteBufCodecs.STRING_UTF8, TitleEntry::rarity,
                 ByteBufCodecs.STRING_UTF8, TitleEntry::flavorText,
+                ByteBufCodecs.stringUtf8(1 << 16), TitleEntry::look,
                 TitleEntry::new
         );
     }

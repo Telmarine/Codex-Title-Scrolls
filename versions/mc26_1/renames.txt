@@ -11,3 +11,4 @@ public ScrollLootModifier\(LootItemCondition\[\] conditions\) => public ScrollLo
 \bsuper\(conditions\); => super(conditions, priority);
 player\.displayClientMessage\(message, false\) => player.sendSystemMessage(message)
 player\.displayClientMessage\(message, true\) => player.sendOverlayMessage(message)
+\bgraphics\.drawString\( => graphics.text(

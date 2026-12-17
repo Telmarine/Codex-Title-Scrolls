@@ -30,4 +30,7 @@ public interface Compat {
     boolean hasOp(CommandSourceStack source, int level);
 
     boolean hasOp(Player player, int level);
+
+    /** The style with the titlescrolls:deco font (1.21.9 wraps font ids in FontDescription). */
+    net.minecraft.network.chat.Style decoFont(net.minecraft.network.chat.Style style);
 }

@@ -29,7 +29,8 @@ import java.util.Collection;
 import java.util.Optional;
 
 /**
- * /titlescroll reload  (titlescrolls.reload, OP level 3): re-reads settings.toml and the title files.
+ * /titlescroll reload  (titlescrolls.reload, OP level 3): re-reads settings.toml, the title files, plate styles and rank designs.
+ * /titlescroll design [title]  (titlescrolls.design, OP level 3): opens the designer.
  * /titlescroll import datapacks  (titlescrolls.import, OP level 3): copies datapack titles into the config folder again.
  * /titlescroll migrate scan|apply  (titlescrolls.import, OP level 3): moves titles over from another title mod.
  * /titlescroll give <players> <title> [amount]  (titlescrolls.give, OP level 2)
@@ -44,7 +45,16 @@ public final class GiveCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("titlescroll")
                 .requires(s -> Perm.has(s, Perm.RELOAD) || Perm.has(s, Perm.IMPORT)
-                        || (Features.on(Feature.GIVE_COMMAND) && Perm.has(s, Perm.GIVE)))
+                        || (Features.on(Feature.GIVE_COMMAND) && Perm.has(s, Perm.GIVE))
+                        || (Features.on(Feature.DESIGNER) && Perm.has(s, Perm.DESIGN)))
+                .then(Commands.literal("design")
+                        .requires(s -> Features.on(Feature.DESIGNER) && Perm.has(s, Perm.DESIGN))
+                        .executes(c -> design(c, ""))
+                        .then(Commands.argument("title", StringArgumentType.string())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(
+                                        TitleScrolls.TITLE_REGISTRY.getAll().keySet().stream()
+                                                .map(id -> id.contains(":") ? "\"" + id + "\"" : id), b))
+                                .executes(c -> design(c, StringArgumentType.getString(c, "title")))))
                 .then(Commands.literal("reload")
                         .requires(s -> Perm.has(s, Perm.RELOAD))
                         .executes(GiveCommand::reload))
@@ -67,12 +77,26 @@ public final class GiveCommand {
                                                 .executes(c -> give(c, IntegerArgumentType.getInteger(c, "amount"))))))));
     }
 
-    /** Re-reads settings.toml and the title files, then sends titles on players to clients again. */
+    private static int design(CommandContext<CommandSourceStack> c, String focus) {
+        ServerPlayer player = c.getSource().getPlayer();
+        if (player == null) {
+            c.getSource().sendFailure(Component.literal("Only players can open the designer."));
+            return 0;
+        }
+        com.tac5studios.codextitlescrolls.server.Designer.open(player, focus);
+        return 1;
+    }
+
+    /** Re-reads settings.toml, the title files, plate styles and rank designs, then sends titles on players again. */
     private static int reload(CommandContext<CommandSourceStack> c) {
         Settings.reload();
+        com.tac5studios.codextitlescrolls.deco.PlateStyles.load();
+        com.tac5studios.codextitlescrolls.deco.RankDesigns.load();
         TitleScrolls.TITLE_REGISTRY.load(c.getSource().getServer());
         int titles = TitleScrolls.TITLE_REGISTRY.getAll().size();
-        c.getSource().sendSuccess(() -> Component.literal("Title Scrolls reloaded: settings.toml and " + titles + " title(s).")
+        c.getSource().sendSuccess(() -> Component.literal("Title Scrolls reloaded: settings.toml, " + titles + " title(s), "
+                + com.tac5studios.codextitlescrolls.deco.PlateStyles.all().size() + " plate style(s) and "
+                + com.tac5studios.codextitlescrolls.deco.RankDesigns.all().size() + " rank design(s).")
                 .withStyle(ChatFormatting.GREEN), true);
         return titles;
     }

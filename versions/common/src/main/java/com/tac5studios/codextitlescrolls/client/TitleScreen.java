@@ -158,8 +158,7 @@ public abstract class TitleScreen extends Screen {
             OpenTitleScreenPayload.TitleEntry entry = catalog.get(hoveredIndex);
             boolean owned = unlocked.contains(entry.id());
             if (owned) {
-                MutableComponent name = ColorCodes.translate(entry.display());
-                graphics.drawCenteredString(this.font, name, this.width / 2, infoY, 0xFFFFFFFF);
+                graphics.drawCenteredString(this.font, shown(entry), this.width / 2, infoY, 0xFFFFFFFF);
                 if (!entry.flavorText().isEmpty()) {
                     graphics.drawCenteredString(this.font, entry.flavorText(), this.width / 2, infoY + 11, 0xFFAAAAAA);
                 }
@@ -170,6 +169,15 @@ public abstract class TitleScreen extends Screen {
                 graphics.drawCenteredString(this.font, "???", this.width / 2, infoY, 0xFFAAAAAA);
             }
         }
+    }
+
+    /** The title as players see it: icons, animation and plate. */
+    private static Component shown(OpenTitleScreenPayload.TitleEntry entry) {
+        if (entry.look().isEmpty()) return ColorCodes.translate(entry.display());
+        com.tac5studios.codextitlescrolls.deco.Look look = com.tac5studios.codextitlescrolls.deco.Look.fromJson(entry.look());
+        MutableComponent text = Render.text(look, com.tac5studios.codextitlescrolls.config.ClientSettings.animateTitles());
+        return look.plate().isEmpty() || !com.tac5studios.codextitlescrolls.config.ClientSettings.showPlates()
+                ? text : Render.plate(look, text);
     }
 
     private void drawBorder(GuiGraphics graphics, int x, int y, int color) {

@@ -5,6 +5,7 @@ import com.tac5studios.codextitlescrolls.TitleScrolls;
 import com.tac5studios.codextitlescrolls.compat.OverlapGuard;
 import com.tac5studios.codextitlescrolls.config.ClientSettings;
 import com.tac5studios.codextitlescrolls.config.Feature;
+import com.tac5studios.codextitlescrolls.deco.Look;
 import com.tac5studios.codextitlescrolls.network.NametagStylePayload;
 import com.tac5studios.codextitlescrolls.network.PlayerTitlePayload;
 import com.tac5studios.codextitlescrolls.util.ColorCodes;
@@ -34,9 +35,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Draws other players' active titles on them: as its own line above the name tag, or after the name.
- * The name tag itself is left alone, so rank prefixes from other mods still show.
- * Hides whenever the name tag hides (sneaking, invisible, spectator, too far away).
+ * Draws other players' active titles on them (its own line above the name tag, or after the name) and,
+ * with Elements: Nexus, their designed rank tag before the name. Hides whenever the name tag hides
+ * (sneaking, invisible, spectator, too far away).
  */
 @EventBusSubscriber(modid = TitleScrolls.MOD_ID, value = Dist.CLIENT)
 @SuppressWarnings("unused") // handlers are called by the event bus
@@ -45,9 +46,11 @@ public final class ClientNametags {
     /** One line of name tag text, in world units (same as vanilla's below-name line). */
     private static final float LINE = 9.0F * 1.15F * 0.025F;
 
-    /** Title text as sent by the server, and the same text formatted with the server's format. */
-    private static final Map<UUID, String> RAW = new ConcurrentHashMap<>();
-    private static final Map<UUID, Component> TITLES = new ConcurrentHashMap<>();
+    private record Looks(Look title, Look rank) {}
+
+    private record Line(Component text, boolean plated) {}
+
+    private static final Map<UUID, Looks> LOOKS = new ConcurrentHashMap<>();
     private static volatile NametagStylePayload style = NametagStylePayload.OFF;
     private static Method shouldShowName;
     private static boolean reflectionFailed;
@@ -56,56 +59,69 @@ public final class ClientNametags {
 
     public static void onStyle(NametagStylePayload payload) {
         style = payload;
-        if (!payload.enabled()) {
-            RAW.clear();
-            TITLES.clear();
-            return;
-        }
-        RAW.forEach((id, display) -> TITLES.put(id, format(display)));
     }
 
     public static void onTitle(PlayerTitlePayload payload) {
-        if (payload.display().isEmpty()) {
-            RAW.remove(payload.player());
-            TITLES.remove(payload.player());
-        } else {
-            RAW.put(payload.player(), payload.display());
-            TITLES.put(payload.player(), format(payload.display()));
-        }
+        if (payload.title().isEmpty() && payload.rank().isEmpty()) LOOKS.remove(payload.player());
+        else LOOKS.put(payload.player(), new Looks(Look.fromJson(payload.title()), Look.fromJson(payload.rank())));
     }
 
-    /** The server's format with the title in place of {title}. The title keeps its own colors. */
-    private static Component format(String display) {
+    /** The title in the server's format, on its plate when it has one. */
+    private static Line titleLine(Look look) {
+        MutableComponent text = Render.text(look, ClientSettings.animateTitles());
         String fmt = style.format();
         int at = fmt.indexOf("{title}");
-        if (at < 0) return ColorCodes.translate(display);
-        MutableComponent out = Component.empty();
-        out.append(ColorCodes.translate(fmt.substring(0, at)));
-        out.append(ColorCodes.translate(display));
-        out.append(ColorCodes.translate(fmt.substring(at + "{title}".length())));
-        return out;
+        MutableComponent inner = at < 0 ? text : Component.empty()
+                .append(ColorCodes.translate(fmt.substring(0, at)))
+                .append(text)
+                .append(ColorCodes.translate(fmt.substring(at + "{title}".length())));
+        boolean plated = !look.plate().isEmpty() && ClientSettings.showPlates();
+        return new Line(plated ? Render.plate(look, inner) : inner, plated);
+    }
+
+    /**
+     * Extra height in world units so a plated title clears the name line: the plate hangs 3 px below its
+     * text, and a plated rank tag on the name line reaches 4 px above the name.
+     */
+    private static float raise(boolean titlePlated, Look rank, float scale) {
+        boolean rankPlated = rank != null && !rank.empty() && !rank.plate().isEmpty() && ClientSettings.showPlates();
+        float px = 0;
+        if (titlePlated) px += 3 * scale;
+        if (rankPlated) px += 4;
+        if (titlePlated || rankPlated) px += 1;
+        return px * 0.025F;
+    }
+
+    private static Component rankTag(Look look) {
+        MutableComponent text = Render.text(look, false);
+        return !look.plate().isEmpty() && ClientSettings.showPlates() ? Render.plate(look, text) : text;
     }
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
-        RAW.clear();
-        TITLES.clear();
+        LOOKS.clear();
         style = NametagStylePayload.OFF;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onNameTag(RenderNameTagEvent e) {
         if (!(e.getEntity() instanceof AbstractClientPlayer player)) return;
-        if (!style.enabled() || !ClientSettings.showTitles() || OverlapGuard.blocks(Feature.NAMETAG_TITLES)) return;
         if (player == Minecraft.getInstance().player) return;
-        Component title = TITLES.get(player.getUUID());
-        if (title == null) return;
+        Looks looks = LOOKS.get(player.getUUID());
+        if (looks == null) return;
 
-        if ("beside".equals(style.position())) {
-            e.setContent(Component.empty().append(e.getContent()).append(" ").append(title));
-            return;
+        Line title = null;
+        if (!looks.title().empty() && style.enabled() && ClientSettings.showTitles() && !OverlapGuard.blocks(Feature.NAMETAG_TITLES)) {
+            title = titleLine(looks.title());
         }
-        if (willShow(e, player)) drawAbove(e, player, title);
+        Component name = e.getContent();
+        if (!looks.rank().empty()) name = Component.empty().append(rankTag(looks.rank())).append(" ").append(name);
+        if (title != null && "beside".equals(style.position())) {
+            name = Component.empty().append(name).append(" ").append(title.text());
+            title = null;
+        }
+        if (name != e.getContent()) e.setContent(name);
+        if (title != null && willShow(e, player)) drawAbove(e, player, title, raise(title.plated(), looks.rank(), style.scale()));
     }
 
     /** Same decision vanilla makes about drawing the name tag. */
@@ -128,8 +144,8 @@ public final class ClientNametags {
         return Minecraft.renderNames() && mc.player != null && !entity.isInvisibleTo(mc.player) && !entity.isVehicle();
     }
 
-    /** One line over the name tag, drawn the way vanilla draws the name. */
-    private static void drawAbove(RenderNameTagEvent e, AbstractClientPlayer player, Component title) {
+    /** One line over the name tag, drawn the way vanilla draws the name (without the dark box when plated). */
+    private static void drawAbove(RenderNameTagEvent e, AbstractClientPlayer player, Line line, float raise) {
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         double distSq = dispatcher.distanceToSqr(player);
         if (!ClientHooks.isNameplateInRenderDistance(player, distSq)) return;
@@ -137,11 +153,12 @@ public final class ClientNametags {
         if (anchor == null) return;
 
         float scale = style.scale();
-        double lift = 0.5 + LINE * scale;
+        double lift = 0.5 + LINE * scale + raise;
         if (distSq < 100.0 && player.getScoreboard().getDisplayObjective(DisplaySlot.BELOW_NAME) != null) {
             lift += LINE; // vanilla puts the below-name score under the name and moves the name up
         }
 
+        Component title = line.text();
         PoseStack pose = e.getPoseStack();
         pose.pushPose();
         pose.translate(anchor.x, anchor.y + lift, anchor.z);
@@ -150,7 +167,7 @@ public final class ClientNametags {
         pose.scale(s, -s, s);
         Matrix4f matrix = pose.last().pose();
         boolean seeThrough = !player.isDiscrete();
-        int background = (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+        int background = line.plated() ? 0 : (int) (Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
         Font font = e.getEntityRenderer().getFont();
         float x = -font.width(title) / 2.0F;
         font.drawInBatch(title, x, 0, 553648127, false, matrix, e.getMultiBufferSource(),

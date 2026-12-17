@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class ModNetworking {
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(TitleScrolls.MOD_ID).versioned("2");
+        PayloadRegistrar registrar = event.registrar(TitleScrolls.MOD_ID).versioned("3");
 
         registrar.playToClient(
                 OpenTitleScreenPayload.TYPE,
@@ -32,6 +32,30 @@ public class ModNetworking {
                 PlayerTitlePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() ->
                         com.tac5studios.codextitlescrolls.client.ClientNametags.onTitle(payload))
+        );
+
+        registrar.playToClient(
+                OpenDesignerPayload.TYPE,
+                OpenDesignerPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() ->
+                        com.tac5studios.codextitlescrolls.client.ClientTitleHandler.openDesigner(payload))
+        );
+
+        registrar.playToClient(
+                DesignResultPayload.TYPE,
+                DesignResultPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() ->
+                        com.tac5studios.codextitlescrolls.client.ClientTitleHandler.designResult(payload))
+        );
+
+        registrar.playToServer(
+                SaveDesignPayload.TYPE,
+                SaveDesignPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer) {
+                        com.tac5studios.codextitlescrolls.server.Designer.save(serverPlayer, payload);
+                    }
+                })
         );
 
         registrar.playToServer(

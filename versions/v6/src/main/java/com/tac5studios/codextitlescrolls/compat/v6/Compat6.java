@@ -43,4 +43,9 @@ public final class Compat6 implements Compat {
     public boolean hasOp(Player player, int level) {
         return player.hasPermissions(level);
     }
+
+    @Override
+    public net.minecraft.network.chat.Style decoFont(net.minecraft.network.chat.Style style) {
+        return style.withFont(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("titlescrolls", "deco"));
+    }
 }

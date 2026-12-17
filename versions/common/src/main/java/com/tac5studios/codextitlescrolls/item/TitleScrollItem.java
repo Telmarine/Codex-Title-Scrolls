@@ -10,7 +10,6 @@ import com.tac5studios.codextitlescrolls.registry.ModDataComponents;
 import com.tac5studios.codextitlescrolls.config.Rarities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.TextColor;
-import com.tac5studios.codextitlescrolls.util.ColorCodes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -89,7 +88,7 @@ public class TitleScrollItem extends Item {
             return new ItemLore(lines);
         }
         lines.add(plain(Component.literal("Title: ").withStyle(ChatFormatting.GRAY)
-                .append(ColorCodes.translate(def.get().display()))));
+                .append(com.tac5studios.codextitlescrolls.deco.Deco.text(def.get().display(), def.get().icons()))));
         String rarity = def.get().rarity();
         if (!rarity.isBlank()) {
             lines.add(plain(Component.literal("Rarity: ").withStyle(ChatFormatting.GRAY)
@@ -145,7 +144,7 @@ public class TitleScrollItem extends Item {
         player.setData(ModAttachments.PLAYER_TITLES.get(), data.withUnlocked(titleId));
 
         Chat.tell(player, Component.literal("Title unlocked: ").withStyle(ChatFormatting.GOLD)
-                .append(ColorCodes.translate(definition.get().display()))
+                .append(com.tac5studios.codextitlescrolls.deco.Deco.text(definition.get().display(), definition.get().icons()))
                 .append(Component.literal("  (use /title to select it)").withStyle(ChatFormatting.DARK_GRAY)));
 
         stack.shrink(1);

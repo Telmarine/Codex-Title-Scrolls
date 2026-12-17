@@ -19,9 +19,10 @@ To add a real title to YOUR server:
 {
   // Exactly what's shown in the /title GUI once unlocked, and what
   // {active_title} resolves to for the NeoEssentials chat bridge if you use
-  // it. "&" color codes are supported, e.g. "&6Kitsune" for gold text.
+  // it. "&" color codes and hex colours are supported, e.g. "&6Kitsune" or
+  // "&#FF8A1FKitsune", and icons as :name:, e.g. ":fox: &6Kitsune".
   // REQUIRED.
-  "display": "&6Kitsune",
+  "display": ":fox: &6Kitsune",
 
   // Any rarity listed in [rarities] in config/titlescrolls/settings.toml.
   // Built in: common, rare, epic, legendary, unique. Add your own there with
@@ -38,10 +39,25 @@ To add a real title to YOUR server:
   // The color of the player's chat messages while they wear this title,
   // e.g. "&b" or "&#FFD700". Only used by chat mods that read it
   // (Elements: Nexus does). OPTIONAL, leave it out for no change.
-  "chat_color": "&6"
+  "chat_color": "&6",
+
+  // The plate behind the title: the id of a plate style file in
+  // config/titlescrolls/plates/. OPTIONAL, leave it out for no plate.
+  "plate": "sakura",
+
+  // Colours for the icons in "display" (written there as :name:). Each icon
+  // has up to three layers: main, second, detail. A layer is one colour or a
+  // list of colours for a left-to-right gradient. OPTIONAL; icons and layers
+  // left out keep their own colours.
+  "icons": { "fox": { "main": "#FF8A1F", "second": ["#FFFFFF", "#FFD1E1"] } },
+
+  // Moving colours on the nametag. type: wave, cycle or pulse. colors: 2 or
+  // more. speed: seconds per loop. OPTIONAL.
+  "animation": { "type": "wave", "colors": ["#FF8A1F", "#FFD1E1"], "speed": 3 }
 }
 ----------------------------------------------------------------------------
 
-That's the entire schema — four fields, no nesting, only "display" is required.
+That's the entire schema. Only "display" is required. Everything except
+"chat_color" can also be set in game with /titlescroll design.
 The mod itself ships with ZERO titles built in; every title on your server
 lives in files exactly like this one.

@@ -115,3 +115,71 @@ Registered at startup through the NeoForge permission API, so they work with Ele
 
 ### Decided against
 - Features from other title mods (grant/revoke commands, starter title, progress unlocks, announcements, hints, combat lock, own title, inventory button, preview, built-in chat prefix, unique titles, stat buffs, tab list).
+
+## Hex colours and animated titles
+
+### Hex colours
+- The `&` parser reads `&#RRGGBB` (and `&x&R&R&G&G&B&B`) alongside the normal codes, so Birdflop RGB gradient output pastes straight into `display`, `format` and `chat_color`.
+- Format codes (`&l`, `&o`, ...) after a hex code keep the hex colour, same as after a normal colour code.
+- Covers `chat_color` too; its file docs already list `&#FFD700`, which the current parser can't read.
+
+### Animated nametags
+- Optional `animation` block in a title file: `type` (`wave` = gradient slides across the text, `cycle` = whole title steps through the colours, `pulse` = fades between two colours), `colors` (list of `#RRGGBB`, 2 or more), `speed` (seconds per loop, default 3).
+- When set, it replaces the colours in `display` on the nametag only. Chat, the `/title` menu and the scroll tooltip show the first frame (still colours).
+- Drawn on each player's own client every frame, so it costs no extra server traffic.
+- `animated_titles` in `features.toml`, on by default. Client setting `animate_titles` lets a player turn it off for themselves (still colours then).
+- Old clients and title files without `animation` work as now.
+
+## Title decorations: plates, icons and the designer
+
+### Plate templates
+- 20 plate designs ship in the jar as templates: classic, parchment, oak, stone, iron, gold, royal, obsidian, ember, frost, sakura, jade, amethyst, ender, nether, banner, emerald, diamond, bone, copper.
+- Each template is a grey image split into up to four colour layers: `frame`, `fill`, `accent`, `trim`. The client colours each layer; the shading in the grey stays, so any colour keeps the design's look.
+- Layout: 32x16, 8 px end caps, 16 px middle that repeats to the title's width. Text sits on rows 4-11.
+- Plates and icons are glyphs of the `titlescrolls:deco` font: one glyph per 1-pixel column per colour layer (plus a white highlight glyph where the layer is lighter than its colour). Each column takes its own colour, so gradients work, and plates draw anywhere text does (nametags on every version, menus).
+
+### Plate styles
+- A style is a template plus its colours: one file per style in `config/titlescrolls/plates/<id>.json` with `template` and `colors`.
+- Each layer (`frame`, `fill`, `accent`, `trim`) is one colour (`"#RRGGBB"`) or a gradient: a list of 2 or more colours that runs left to right across the plate (`["#FF5F6D", "#FFC371"]`).
+- First start writes 20 starter styles, one per template, with the colours from the design preview. Owners edit, copy or delete them.
+- Any number of styles per template (e.g. a red, a blue and a black `banner`).
+- Reloaded with `/titlescroll reload`; sent to players on join and whenever they change.
+
+### Icons
+- 30 icons (9x9): crown, sword, shield, star, sparkle, heart, skull, flame, snowflake, leaf, gem, moon, sun, bolt, pickaxe, axe, bow, potion, fox, paw, note, clover, blossom, eye, trophy, coin, key, feather, anchor, dragon.
+- Each icon is a template with up to three colour layers (`main`, `second`, `detail`); outlines and eyes keep their drawn colour. Every layer takes a colour or a gradient, same as plates.
+- Icon colourings are saved with the title (or rank) that uses them, so the same icon can be gold on one title and blue on another. Uncoloured icons use their drawn colours.
+- Written as `:name:` in any title text (e.g. `:crown: &6King`). Unknown names stay as typed.
+- Show on the nametag, in chat, in the `/title` menu and on the scroll tooltip.
+
+### Title files
+- New optional `plate`: the id of a plate style. No plate = the plain dark box, as now.
+- Icons go in `display` as `:name:`.
+
+### Where plates show
+- Nametag: the plate replaces the dark box behind the title, above the name or beside it (the existing `position` setting).
+- `/title` menu: each title is drawn on its plate.
+- Chat and tooltips are text only, so they show icons and colours without the plate.
+- `plates` in `features.toml` (on by default). Client setting `show_plates` lets a player turn plates off for themselves (plain box then).
+
+### Designer
+- `/titlescroll design [title]` opens the designer. Node `titlescrolls.design`, default OP 3.
+- Pick a title or make a new one (id, text, rarity).
+- Text: edit the display text with colour codes and hex colours.
+- Icons: pick from the 30 icons and place them left, right or at the cursor.
+- Plate: pick a style; "Edit plate" opens it in the Plates tab (pick a template, set each layer's colour).
+- Icon colours: each placed icon's layers are set the same way.
+- Colour picker (every plate and icon layer): palette of swatches, hue/shade picker, hex box (`#RRGGBB`), and a gradient switch that adds colour stops (2 or more, each with its own hex box).
+- Live preview of the nametag as players will see it.
+- Save writes the title file and the plate style file, reloads, and updates every player right away.
+- If the file was changed since the designer opened it, save asks before overwriting.
+
+### Rank tags (Elements: Nexus)
+- When Elements: Nexus is installed, the designer has a Ranks tab listing Nexus's ranks. Each rank gets its own design: text (starts as the rank's Nexus prefix), icons and plate style. Saved in `config/titlescrolls/ranks/<rank>.json`.
+- Nametag: the rank tag is drawn on its plate before the player's name; the cosmetic title stays where it is.
+- Chat: Nexus shows the designed rank tag (text, colours and icons) in place of its own prefix.
+- A rank without a design keeps Nexus's own prefix everywhere.
+- Ranks are read from Nexus without needing it installed (same way Nexus reads titles). Title Scrolls checks every 5 seconds for rank changes.
+- Handover: Title Scrolls draws rank tags only when Nexus's `TitleHook.handsOverRankTags()` returns true. Chat mods read `com.tac5studios.codextitlescrolls.api.TitleScrollsApi`: `chatTitle(player)`, `hasRankDesign(rank)`, `rankTag(rank)` (text with colours and icons, no plate).
+- `rank_tags` in `features.toml` (on by default). Needs the Nexus update that hands rank tags over (see the Nexus spec).
+- Tab list: unchanged, titles and rank designs stay out of it.

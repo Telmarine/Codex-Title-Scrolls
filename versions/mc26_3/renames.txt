@@ -2,3 +2,4 @@
 p\.drop\(scroll, false\) => p.drop(scroll, false, net.minecraft.util.Prediction.SERVER_ONLY)
 \bModConfig\.Type\.COMMON\b => ModConfig.Type.LOCAL
 public ScrollLootModifier\(LootItemCondition\[\] conditions, int priority\) => public ScrollLootModifier(java.util.Optional<net.minecraft.core.Holder<LootItemCondition>> conditions, int priority)
+\bpose\.mulPose\(e\.getCameraRenderState\(\)\.orientation\) => pose.rotate(e.getCameraRenderState().orientation)

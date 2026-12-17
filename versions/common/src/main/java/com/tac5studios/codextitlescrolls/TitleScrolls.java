@@ -70,6 +70,8 @@ public class TitleScrolls {
     private void onServerStarting(ServerStartingEvent event) {
         Migration.createTemplate();
         DatapackImport.runOnce(event.getServer());
+        com.tac5studios.codextitlescrolls.deco.PlateStyles.load();
+        com.tac5studios.codextitlescrolls.deco.RankDesigns.load();
         TITLE_REGISTRY.load(event.getServer());
     }
 

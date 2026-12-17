@@ -9,7 +9,6 @@ import com.tac5studios.codextitlescrolls.config.Settings;
 import com.tac5studios.codextitlescrolls.data.PlayerTitleData;
 import com.tac5studios.codextitlescrolls.data.TitleDefinition;
 import com.tac5studios.codextitlescrolls.server.TitleSync;
-import com.tac5studios.codextitlescrolls.util.ColorCodes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.SharedSuggestionProvider;
 import com.tac5studios.codextitlescrolls.network.OpenTitleScreenPayload;
@@ -95,8 +94,9 @@ public class TitleCommand {
         // can't read them. The menu only needs their id to draw a "?" slot.
         List<OpenTitleScreenPayload.TitleEntry> entries = new ArrayList<>();
         TitleScrolls.TITLE_REGISTRY.getAll().forEach((id, def) -> entries.add(data.has(id)
-                ? new OpenTitleScreenPayload.TitleEntry(id, def.display(), def.rarity(), def.flavorText())
-                : new OpenTitleScreenPayload.TitleEntry(id, "", "", "")));
+                ? new OpenTitleScreenPayload.TitleEntry(id, def.display(), def.rarity(), def.flavorText(),
+                        com.tac5studios.codextitlescrolls.deco.Looks.title(def).toJson())
+                : new OpenTitleScreenPayload.TitleEntry(id, "", "", "", "")));
 
         PacketDistributor.sendToPlayer(player, new OpenTitleScreenPayload(
                 entries,
@@ -127,7 +127,7 @@ public class TitleCommand {
         player.setData(ModAttachments.PLAYER_TITLES.get(), data.withActive(id));
         TitleSync.titleChanged(player);
         source.sendSuccess(() -> Component.literal("Now wearing ").withStyle(ChatFormatting.GRAY)
-                .append(ColorCodes.translate(def.get().display())), false);
+                .append(com.tac5studios.codextitlescrolls.deco.Deco.text(def.get().display(), def.get().icons())), false);
         return 1;
     }
 

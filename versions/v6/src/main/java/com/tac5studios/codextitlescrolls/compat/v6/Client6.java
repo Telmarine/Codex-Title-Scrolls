@@ -6,6 +6,7 @@ import com.tac5studios.codextitlescrolls.compat.ClientCompat;
 import com.tac5studios.codextitlescrolls.network.OpenTitleScreenPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -36,11 +37,11 @@ public final class Client6 implements ClientCompat {
 
     /** Draws the line the way vanilla draws a name tag, one line higher. */
     @Override
-    public void drawAbove(RenderNameTagEvent.DoRender e, Component title, float scale) {
+    public void drawAbove(RenderNameTagEvent.DoRender e, Component title, float scale, boolean withBackground, float raise) {
         EntityRenderState state = e.getEntityRenderState();
         Vec3 anchor = state.nameTagAttachment;
         if (anchor == null) return;
-        double lift = 0.5 + LINE * scale;
+        double lift = 0.5 + LINE * scale + raise;
         if (state instanceof PlayerRenderState player && player.scoreText != null) {
             lift += LINE; // vanilla puts the below-name score under the name and moves the name up
         }
@@ -53,7 +54,7 @@ public final class Client6 implements ClientCompat {
         pose.scale(s, -s, s);
         Matrix4f matrix = pose.last().pose();
         boolean seeThrough = !state.isDiscrete;
-        int background = (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+        int background = withBackground ? (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F) << 24 : 0;
         Font font = e.getEntityRenderer().getFont();
         float x = -font.width(title) / 2.0F;
         font.drawInBatch(title, x, 0, 0x80FFFFFF, false, matrix, e.getMultiBufferSource(),
@@ -63,6 +64,38 @@ public final class Client6 implements ClientCompat {
                     LightTexture.lightCoordsWithEmission(e.getPackedLight(), 2));
         }
         pose.popPose();
+    }
+
+    @Override
+    public void text(GuiGraphics graphics, Font font, String text, int x, int y, int color, boolean shadow) {
+        graphics.drawString(font, text, x, y, color, shadow);
+    }
+
+    @Override
+    public void text(GuiGraphics graphics, Font font, Component text, int x, int y, int color, boolean shadow) {
+        graphics.drawString(font, text, x, y, color, shadow);
+    }
+
+    @Override
+    public Screen designerScreen(String data) {
+        return new Designer(data);
+    }
+
+    /** The designer with the mouse input of this version. */
+    private static final class Designer extends com.tac5studios.codextitlescrolls.client.DesignerScreen {
+        Designer(String data) {
+            super(data);
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            return super.mouseClicked(mouseX, mouseY, button) || click(mouseX, mouseY);
+        }
+
+        @Override
+        public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+            return drag(mouseX, mouseY) || super.mouseDragged(mouseX, mouseY, button, dx, dy);
+        }
     }
 
     /** The /title menu with the mouse input of this version. */

@@ -8,7 +8,11 @@ public enum Feature {
     SCROLL_TOOLTIP("scroll_tooltip", "Hovering a Title Scroll shows its title and rarity."),
     NAMETAG_TITLES("nametag_titles", "The active title shows on the player, above or beside the name (settings.toml)."),
     CHAT_BRIDGE("chat_bridge", "The {active_title} chat placeholder for NeoEssentials."),
-    SCROLL_LOOT("scroll_loot", "Title Scrolls are added to loot (which loot, how often and which titles: [loot] in settings.toml).", false);
+    SCROLL_LOOT("scroll_loot", "Title Scrolls are added to loot (which loot, how often and which titles: [loot] in settings.toml).", false),
+    PLATES("plates", "Plates behind titles on nametags and in the /title menu (styles in config/titlescrolls/plates)."),
+    ANIMATED_TITLES("animated_titles", "Titles with an animation block get moving colours on the nametag."),
+    DESIGNER("designer", "/titlescroll design: the in-game designer for titles, plates and rank tags."),
+    RANK_TAGS("rank_tags", "Elements: Nexus rank tags designed in Title Scrolls (plate, colours, icons). Needs a Nexus version that hands rank tags over.");
 
     public final String key;
     public final String comment;

@@ -29,6 +29,8 @@ Every jar has the same features, configs and commands. Grab the one for your Min
 - Rarity shows as the slot border: green common, blue rare, purple epic, gold legendary, red unique. Owners can add their own rarities with their own colors (see Rarities).
 - Locked titles are never sent to the client, so nothing can be read ahead of time.
 - A scroll for a title you already own is not used up, so it can be traded.
+- Hex colours, icons, plates behind titles and moving colours, all set up in game with `/titlescroll design`.
+- With Elements: Nexus, rank tags can be designed the same way.
 - Titles reload with `/titlescroll reload`.
 - Moving from another title mod: titles and players' titles can be brought over (see Migrating).
 
@@ -38,17 +40,25 @@ Add one file per title in `config/titlescrolls/titles/`, e.g. `config/titlescrol
 
 ```json
 {
-  "display": "&6Kitsune",
+  "display": ":fox: &#FF8A1FKitsune",
   "rarity": "unique",
   "flavor_text": "Outfoxed the impossible.",
-  "chat_color": "&6"
+  "chat_color": "&6",
+  "plate": "sakura",
+  "icons": { "fox": { "main": "#FF8A1F" } },
+  "animation": { "type": "wave", "colors": ["#FF8A1F", "#FFD1E1"], "speed": 3 }
 }
 ```
 
-- `display` (required): the title text. `&` color codes work.
+- `display` (required): the title text. `&` color codes, hex colours and icons work (see below).
 - `rarity` (optional, default `common`): any rarity from `[rarities]` in `settings.toml`. Built in: `common`, `rare`, `epic`, `legendary`, `unique`.
 - `flavor_text` (optional): a line shown in the menu once unlocked.
 - `chat_color` (optional): the color of the player's chat messages while they wear the title, e.g. `&b` or `&#FFD700`. Needs a chat mod that reads it (Elements: Nexus does).
+- `plate` (optional): a plate style from `config/titlescrolls/plates/`.
+- `icons` (optional): colours for the icons in `display`.
+- `animation` (optional): moving colours on the nametag.
+
+All of these can be set in game with `/titlescroll design` instead of by hand.
 
 A title's id is its file name (`kitsune`). Files can also go one folder down: `titles/starter/knight.json` is the title `starter:knight`. Vanilla `/reload` doesn't touch titles.
 
@@ -57,6 +67,60 @@ A title's id is its file name (`kitsune`). Files can also go one folder down: `t
 Titles used to live in datapacks (`data/<namespace>/titles/<id>.json`). The first time the server starts with 1.0.3, every datapack title is copied into `config/titlescrolls/titles/` with the same id, so unlocked titles and scrolls already handed out keep working. After that, titles in datapacks aren't read, and the datapack can be removed. `/titlescroll import datapacks` copies them over again (titles already in the folder are left alone).
 
 See `docs/example_title.json.txt` for more.
+
+## Colours and icons
+
+- The 16 `&` colours, `&l &o &n &m &k &r`, and hex colours: `&#RRGGBB` or `&x&R&R&G&G&B&B` (`§` works in place of `&`). Gradient text from the Birdflop RGB generator pastes straight in.
+- Icons are written as `:name:` in the text, e.g. `:crown: &6King :crown:`. There are 30: crown, sword, shield, star, sparkle, heart, skull, flame, snowflake, leaf, gem, moon, sun, bolt, pickaxe, axe, bow, potion, fox, paw, note, clover, blossom, eye, trophy, coin, key, feather, anchor, dragon.
+- Each icon has up to three colour layers (`main`, `second`, `detail`). A layer is one colour or a gradient (a list of colours, left to right). Icons and layers left out keep their own colours:
+
+```json
+{ "icons": { "crown": { "main": ["#FF5F6D", "#FFC371"], "second": "#FFFFFF" } } }
+```
+
+Icons show on the nametag, in chat, in the `/title` menu and on the scroll.
+
+## Plates
+
+A plate is a background behind the title on the nametag and in the `/title` menu. There are 20 plate designs (templates): classic, parchment, oak, stone, iron, gold, royal, obsidian, ember, frost, sakura, jade, amethyst, ender, nether, banner, emerald, diamond, bone, copper.
+
+A plate style is a template with your colours, one file each in `config/titlescrolls/plates/`. The first start writes one style per template. Make as many as you like (a red, a blue and a black `banner`, ...):
+
+```json
+{
+  "template": "banner",
+  "colors": { "frame": "#4A0A0C", "fill": ["#8E1C1E", "#3A0A0E"], "accent": "#FFC928" }
+}
+```
+
+Each template has up to four layers: `frame`, `fill`, `accent`, `trim`. Like icons, a layer is one colour or a gradient, and layers left out keep the template's own colour. A title uses a style with `"plate": "<style id>"`.
+
+Players can turn plates off for themselves with `show_plates = false` in `config/titlescrolls-client.toml`.
+
+## Animated titles
+
+`animation` gives a title moving colours on the nametag:
+
+- `type`: `wave` (the colours slide across the text), `cycle` (the whole title steps through them) or `pulse` (fades between them).
+- `colors`: 2 or more `#RRGGBB`.
+- `speed`: seconds per loop (default 3).
+
+Icons and the plate keep their colours. Chat, the menu and the scroll show still colours. Players can turn it off for themselves with `animate_titles = false` in `config/titlescrolls-client.toml`.
+
+## Designer
+
+`/titlescroll design [title]` (`titlescrolls.design`, OP 3) opens the designer:
+
+- **Titles:** pick a title or make a new one; set its text, rarity, note and plate; click an icon to add it; set the animation.
+- **Plates:** pick a style or make a new one; pick its template and set each layer's colour.
+- **Ranks** (with Elements: Nexus): a rank tag for each Nexus rank: text, icons and plate.
+- **Colours:** every layer of a plate or an icon has its colour stops. One stop is a single colour, more stops make a gradient. Set the selected stop with the hex box, the hue and shade picker or the palette; `+` and `-` add and remove stops.
+- A live preview shows the title as players will see it.
+- Save writes the files and updates every player right away. If a file was changed since the designer opened it, Save asks before overwriting.
+
+## Rank tags (Elements: Nexus)
+
+With Elements: Nexus installed, each Nexus rank can get a designed rank tag (text, icons, plate) in the designer's Ranks tab, saved in `config/titlescrolls/ranks/<rank>.json`. Nexus keeps the ranks and permissions; the rank tag is drawn before the player's name, and Nexus shows it in chat. Ranks without a design keep Nexus's own prefix. Needs a Nexus version that hands rank tags over. Switch: `rank_tags` in `features.toml`.
 
 ## Rarities
 
@@ -101,7 +165,7 @@ It never runs while the titles folder is empty or a title file has a problem, so
 
 ## Titles on players
 
-A player's active title shows on them in multiplayer, drawn by the client. It hides whenever the name tag does (sneaking, invisible, spectator, too far away), and you don't see your own. The name tag itself isn't changed, so rank prefixes from other mods still show.
+A player's active title shows on them in multiplayer, drawn by the client, on its plate when it has one. It hides whenever the name tag does (sneaking, invisible, spectator, too far away), and you don't see your own. The name itself isn't changed, so rank prefixes from other mods still show.
 
 `config/titlescrolls/settings.toml`:
 
@@ -112,7 +176,7 @@ format = "{title}"   # text around the title, & colors work, e.g. "&7✦ {title}
 scale = 1.0          # size of the title line ("above" only)
 ```
 
-Players can hide other players' titles with `show_titles = false` in `config/titlescrolls-client.toml`.
+Players can hide other players' titles with `show_titles = false` in `config/titlescrolls-client.toml`, plates with `show_plates = false` and moving colours with `animate_titles = false`.
 
 ## Giving a title
 
@@ -171,18 +235,21 @@ Players can be listed by UUID or by name (a name only works if that player has j
 | `/title wear <title>` / `/title off` | `titlescrolls.menu` | everyone |
 | `/titlescroll give <player> <title> [amount]` | `titlescrolls.give` | OP 2 |
 | `/titlescroll reload` | `titlescrolls.reload` | OP 3 |
+| `/titlescroll design [title]` | `titlescrolls.design` | OP 3 |
 | `/titlescroll import datapacks` | `titlescrolls.import` | OP 3 |
 | `/titlescroll migrate scan` / `apply` | `titlescrolls.import` | OP 3 |
 
-Nodes go through the NeoForge permission API, so they work with any permission mod or plain OP levels. `/titlescroll reload` re-reads `settings.toml` and every file in `titles/`.
+Nodes go through the NeoForge permission API, so they work with any permission mod or plain OP levels. `/titlescroll reload` re-reads `settings.toml` and every file in `titles/`, `plates/` and `ranks/`.
 
 ## Config
 
 - `config/titlescrolls/features.toml`: an on/off switch for every feature, plus the overlap guard. Needs a restart.
 - `config/titlescrolls/settings.toml`: how titles on players look, scrolls in loot, removed titles. Reloads with `/titlescroll reload`.
 - `config/titlescrolls/titles/`: one file per title. Reloads with `/titlescroll reload`.
+- `config/titlescrolls/plates/`: one file per plate style. Reloads with `/titlescroll reload`.
+- `config/titlescrolls/ranks/`: one file per Nexus rank tag design. Reloads with `/titlescroll reload`.
 - `config/titlescrolls/migration/`: `migrate.json` for moving from another title mod.
-- `config/titlescrolls-client.toml`: each player's own `show_titles`.
+- `config/titlescrolls-client.toml`: each player's own `show_titles`, `show_plates` and `animate_titles`.
 
 ## Overlap guard
 
@@ -191,7 +258,8 @@ When another installed mod already shows titles on players, titles on players tu
 ## Showing titles in chat
 
 - **Elements: Nexus:** use `{title}` in Nexus' chat format. Detected automatically.
-- **NeoEssentials:** Title Scrolls registers an `{active_title}` placeholder when NeoEssentials is installed.
+- **Other chat mods:** `com.tac5studios.codextitlescrolls.api.TitleScrollsApi` gives a player's title as chat text (colours and icons).
+- **NeoEssentials:** Title Scrolls registers an `{active_title}` placeholder when NeoEssentials is installed (icons left out).
 
 Title Scrolls works without either.
 

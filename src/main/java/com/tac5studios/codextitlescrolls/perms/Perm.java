@@ -33,6 +33,8 @@ public final class Perm {
     public static final String RELOAD = node("reload", 3);
     /** /titlescroll import datapacks, /titlescroll migrate */
     public static final String IMPORT = node("import", 3);
+    /** /titlescroll design */
+    public static final String DESIGN = node("design", 3);
 
     private Perm() {}
 

@@ -49,4 +49,9 @@ public final class Compat11 implements Compat {
     private static boolean opLevel(PermissionSet permissions, int level) {
         return permissions.hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(level)));
     }
+
+    @Override
+    public net.minecraft.network.chat.Style decoFont(net.minecraft.network.chat.Style style) {
+        return style.withFont(new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.Identifier.fromNamespaceAndPath("titlescrolls", "deco")));
+    }
 }
