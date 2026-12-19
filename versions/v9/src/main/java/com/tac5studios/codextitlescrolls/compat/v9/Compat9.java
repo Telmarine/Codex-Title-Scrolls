@@ -46,4 +46,9 @@ public final class Compat9 implements Compat {
     public net.minecraft.network.chat.Style decoFont(net.minecraft.network.chat.Style style) {
         return style.withFont(new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("titlescrolls", "deco")));
     }
+
+    @Override
+    public net.minecraft.network.chat.Style decoChatFont(net.minecraft.network.chat.Style style) {
+        return style.withFont(new net.minecraft.network.chat.FontDescription.Resource(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("titlescrolls", "deco_chat")));
+    }
 }

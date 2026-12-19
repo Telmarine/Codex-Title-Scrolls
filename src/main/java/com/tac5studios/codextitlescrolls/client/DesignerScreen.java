@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.neoforged.neoforge.network.PacketDistributor;
+import com.tac5studios.codextitlescrolls.config.ClientSettings;
 import com.tac5studios.codextitlescrolls.deco.Animation;
 import com.tac5studios.codextitlescrolls.deco.Deco;
 import com.tac5studios.codextitlescrolls.deco.DecoIndex;
@@ -501,6 +502,56 @@ public abstract class DesignerScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** Star spots on the panel: x, y and brightness, the same every time the screen opens. */
+    private static final int[] STARS = makeStars();
+
+    private static int[] makeStars() {
+        java.util.Random r = new java.util.Random(7);
+        int[] s = new int[70 * 3];
+        for (int i = 0; i < s.length; i += 3) {
+            s[i] = r.nextInt(W + 12);
+            s[i + 1] = r.nextInt(H + 12);
+            s[i + 2] = new int[] {0x5A5A78, 0x8282A0, 0xBEBEDC}[r.nextInt(3)];
+        }
+        return s;
+    }
+
+    /** The blurred world, then the night sky panel behind the designer. */
+    @Override
+    public void renderBackground(@Nonnull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        if (!ClientSettings.designerBackground()) return;
+        int x0 = left - 6, y0 = top - 6, x1 = left + W + 6, y1 = top + H + 12;
+        int topC = ClientSettings.color(ClientSettings.DESIGNER_TOP, 0x0C1222);
+        int botC = ClientSettings.color(ClientSettings.DESIGNER_BOTTOM, 0x12202C);
+        int h = y1 - y0;
+        for (int y = 0; y < h; y++) graphics.fill(x0, y0 + y, x1, y0 + y + 1, 0xFF000000 | mix(topC, botC, y / (float) (h - 1)));
+        if (ClientSettings.designerStars()) {
+            for (int i = 0; i < STARS.length; i += 3) {
+                int sx = x0 + 1 + STARS[i], sy = y0 + 1 + STARS[i + 1];
+                if (sx < x1 - 2 && sy < y1 - 2) graphics.fill(sx, sy, sx + 1, sy + 1, 0xFF000000 | STARS[i + 2]);
+            }
+        }
+        int border = ClientSettings.color(ClientSettings.DESIGNER_BORDER, 0x2FC4B2);
+        int inner = mix(border, 0x000000, 0.65f);
+        frame(graphics, x0, y0, x1, y1, 0xFF000000 | border);
+        frame(graphics, x0 + 1, y0 + 1, x1 - 1, y1 - 1, 0xFF000000 | inner);
+    }
+
+    private static void frame(GuiGraphics graphics, int x0, int y0, int x1, int y1, int argb) {
+        graphics.fill(x0, y0, x1, y0 + 1, argb);
+        graphics.fill(x0, y1 - 1, x1, y1, argb);
+        graphics.fill(x0, y0, x0 + 1, y1, argb);
+        graphics.fill(x1 - 1, y0, x1, y1, argb);
+    }
+
+    private static int mix(int a, int b, float t) {
+        int r = (int) (((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+        int g = (int) (((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+        int bl = (int) ((a & 255) + ((b & 255) - (a & 255)) * t);
+        return (r << 16) | (g << 8) | bl;
     }
 
     @Override

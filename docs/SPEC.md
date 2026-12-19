@@ -159,7 +159,8 @@ Registered at startup through the NeoForge permission API, so they work with Ele
 ### Where plates show
 - Nametag: the plate replaces the dark box behind the title, above the name or beside it (the existing `position` setting).
 - `/title` menu: each title is drawn on its plate.
-- Chat and tooltips are text only, so they show icons and colours without the plate.
+- Chat: the title or rank tag sits on a chat-sized plate (one chat line tall, font `titlescrolls:deco_chat`). The server sends the text with an empty marker in front of it holding the plate (template + colours); Title Scrolls on the player's game draws the plate there, since only the client knows text widths. Without Title Scrolls on the game the marker is empty and the text shows as before.
+- Tooltips are text only, so they show icons and colours without the plate.
 - `plates` in `features.toml` (on by default). Client setting `show_plates` lets a player turn plates off for themselves (plain box then).
 
 ### Designer
@@ -177,9 +178,9 @@ Registered at startup through the NeoForge permission API, so they work with Ele
 ### Rank tags (Elements: Nexus)
 - When Elements: Nexus is installed, the designer has a Ranks tab listing Nexus's ranks. Each rank gets its own design: text (starts as the rank's Nexus prefix), icons and plate style. Saved in `config/titlescrolls/ranks/<rank>.json`.
 - Nametag: the rank tag is drawn on its plate before the player's name; the cosmetic title stays where it is.
-- Chat: Nexus shows the designed rank tag (text, colours and icons) in place of its own prefix.
+- Chat: Nexus shows the designed rank tag (text, colours, icons and plate) in place of its own prefix.
 - A rank without a design keeps Nexus's own prefix everywhere.
 - Ranks are read from Nexus without needing it installed (same way Nexus reads titles). Title Scrolls checks every 5 seconds for rank changes.
-- Handover: Title Scrolls draws rank tags only when Nexus's `TitleHook.handsOverRankTags()` returns true. Chat mods read `com.tac5studios.codextitlescrolls.api.TitleScrollsApi`: `chatTitle(player)`, `hasRankDesign(rank)`, `rankTag(rank)` (text with colours and icons, no plate).
+- Handover: Title Scrolls draws rank tags only when Nexus's `TitleHook.handsOverRankTags()` returns true. Chat mods read `com.tac5studios.codextitlescrolls.api.TitleScrollsApi`: `chatTitle(player)`, `hasRankDesign(rank)`, `rankTag(rank)` (text with colours and icons, plus the chat plate marker).
 - `rank_tags` in `features.toml` (on by default). Needs the Nexus update that hands rank tags over (see the Nexus spec).
 - Tab list: unchanged, titles and rank designs stay out of it.

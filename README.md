@@ -82,7 +82,7 @@ Icons show on the nametag, in chat, in the `/title` menu and on the scroll.
 
 ## Plates
 
-A plate is a background behind the title on the nametag and in the `/title` menu. There are 20 plate designs (templates): classic, parchment, oak, stone, iron, gold, royal, obsidian, ember, frost, sakura, jade, amethyst, ender, nether, banner, emerald, diamond, bone, copper.
+A plate is a background behind the title on the nametag, in chat and in the `/title` menu. In chat the plate is drawn one line tall by Title Scrolls on each player's game; players without it see the text and icons only. There are 20 plate designs (templates): classic, parchment, oak, stone, iron, gold, royal, obsidian, ember, frost, sakura, jade, amethyst, ender, nether, banner, emerald, diamond, bone, copper.
 
 A plate style is a template with your colours, one file each in `config/titlescrolls/plates/`. The first start writes one style per template. Make as many as you like (a red, a blue and a black `banner`, ...):
 
@@ -120,7 +120,7 @@ Icons and the plate keep their colours. Chat, the menu and the scroll show still
 
 ## Rank tags (Elements: Nexus)
 
-With Elements: Nexus installed, each Nexus rank can get a designed rank tag (text, icons, plate) in the designer's Ranks tab, saved in `config/titlescrolls/ranks/<rank>.json`. Nexus keeps the ranks and permissions; the rank tag is drawn before the player's name, and Nexus shows it in chat. Ranks without a design keep Nexus's own prefix. Needs a Nexus version that hands rank tags over. Switch: `rank_tags` in `features.toml`.
+With Elements: Nexus installed, each Nexus rank can get a designed rank tag (text, icons, plate) in the designer's Ranks tab, saved in `config/titlescrolls/ranks/<rank>.json`. Nexus keeps the ranks and permissions; the rank tag is drawn on its plate before the player's name, and Nexus shows it in chat on the same plate. Ranks without a design keep Nexus's own prefix. Needs a Nexus version that hands rank tags over. Switch: `rank_tags` in `features.toml`.
 
 ## Rarities
 
@@ -249,7 +249,7 @@ Nodes go through the NeoForge permission API, so they work with any permission m
 - `config/titlescrolls/plates/`: one file per plate style. Reloads with `/titlescroll reload`.
 - `config/titlescrolls/ranks/`: one file per Nexus rank tag design. Reloads with `/titlescroll reload`.
 - `config/titlescrolls/migration/`: `migrate.json` for moving from another title mod.
-- `config/titlescrolls-client.toml`: each player's own `show_titles`, `show_plates` and `animate_titles`.
+- `config/titlescrolls-client.toml`: each player's own `show_titles`, `show_plates` and `animate_titles`, plus the designer panel under `[designer]` (`background`, `stars`, `top_color`, `bottom_color`, `border_color`).
 
 ## Overlap guard
 

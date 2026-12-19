@@ -33,4 +33,7 @@ public interface Compat {
 
     /** The style with the titlescrolls:deco font (1.21.9 wraps font ids in FontDescription). */
     net.minecraft.network.chat.Style decoFont(net.minecraft.network.chat.Style style);
+
+    /** The same glyphs with chat-sized plates (font/deco_chat.json). */
+    net.minecraft.network.chat.Style decoChatFont(net.minecraft.network.chat.Style style);
 }

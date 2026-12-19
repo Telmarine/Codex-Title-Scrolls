@@ -18,6 +18,9 @@ public final class Deco {
     /** The decoration font (assets/titlescrolls/font/deco.json). */
     public static final net.minecraft.resources.ResourceLocation FONT =
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("titlescrolls", "deco");
+    /** The same glyphs with plates 9 pixels tall, so a plate fits one chat line (font/deco_chat.json). */
+    public static final net.minecraft.resources.ResourceLocation CHAT_FONT =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("titlescrolls", "deco_chat");
 
     /** Gap after an icon, like the gap after a letter. */
     private static final int ICON_GAP = 1;
@@ -49,7 +52,7 @@ public final class Deco {
 
     /** One icon, 9 columns plus a 1-column gap. */
     public static MutableComponent icon(DecoIndex.Art art, Map<String, Paint> colors) {
-        Run run = new Run();
+        Run run = new Run(false);
         int w = art.width();
         for (int x = 0; x < w; x++) run.column(art, x, x, w, colors);
         run.advance(ICON_GAP);
@@ -71,10 +74,15 @@ public final class Deco {
      * Returns the text alone when the template doesn't exist.
      */
     public static MutableComponent plate(String template, Map<String, Paint> colors, Component inner, int innerWidth) {
+        return plate(template, colors, inner, innerWidth, false);
+    }
+
+    /** Same, with chat = true for the chat-sized plate (one chat line tall). */
+    public static MutableComponent plate(String template, Map<String, Paint> colors, Component inner, int innerWidth, boolean chat) {
         DecoIndex.Art art = DecoIndex.plates().get(template);
         if (art == null || art.width() != CAP * 2 + TILE) return Component.empty().append(inner);
         int total = plateWidth(innerWidth);
-        Run run = new Run();
+        Run run = new Run(chat);
         for (int x = 0; x < total; x++) {
             int src;
             if (x < CAP) src = x;
@@ -89,12 +97,35 @@ public final class Deco {
         return run.done();
     }
 
+    /** Start of the chat plate marker: an empty piece of text whose insertion holds the plate as JSON. */
+    public static final String CHAT_MARK = "titlescrolls:plate:";
+
+    /**
+     * Text for chat with its plate attached. The server doesn't know text widths, so the plate itself is
+     * drawn by Title Scrolls on each player's game (ClientChat), which finds the marker in front of the
+     * text. Without Title Scrolls on the game, the marker is empty and the text shows as it is.
+     */
+    public static MutableComponent chatText(Look look, MutableComponent text) {
+        if (look.plate().isEmpty()) return text;
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("t", look.plate());
+        o.add("c", Look.paints(look.plateColors()));
+        return Component.empty()
+                .append(Component.literal("").setStyle(Style.EMPTY.withInsertion(CHAT_MARK + o)))
+                .append(text);
+    }
+
     /** Builds glyph text, merging neighbouring glyphs of the same colour into one piece. */
     private static final class Run {
         final MutableComponent out = Component.empty();
         final StringBuilder piece = new StringBuilder();
+        final boolean chat;
         int color = -1;
         int pending;
+
+        Run(boolean chat) {
+            this.chat = chat;
+        }
 
         void column(DecoIndex.Art art, int src, int x, int w, Map<String, Paint> colors) {
             for (DecoIndex.Glyph g : art.columns().get(src)) {
@@ -142,7 +173,7 @@ public final class Deco {
         void flush() {
             spaces();
             if (piece.isEmpty()) return;
-            out.append(Component.literal(piece.toString()).setStyle(style(color < 0 ? 0xFFFFFF : color)));
+            out.append(Component.literal(piece.toString()).setStyle(style(color < 0 ? 0xFFFFFF : color, chat)));
             piece.setLength(0);
         }
 
@@ -154,7 +185,12 @@ public final class Deco {
 
     /** Glyph style: the decoration font in one colour, with no bold/italic carried over from around it. */
     public static Style style(int rgb) {
-        return Style.EMPTY.withFont(FONT).withColor(rgb).withBold(false).withItalic(false)
+        return style(rgb, false);
+    }
+
+    /** Same in the chat-sized font. */
+    public static Style style(int rgb, boolean chat) {
+        return Style.EMPTY.withFont(chat ? CHAT_FONT : FONT).withColor(rgb).withBold(false).withItalic(false)
                 .withUnderlined(false).withStrikethrough(false).withObfuscated(false);
     }
 }

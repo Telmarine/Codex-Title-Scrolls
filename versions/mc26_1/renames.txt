@@ -12,3 +12,5 @@ public ScrollLootModifier\(LootItemCondition\[\] conditions\) => public ScrollLo
 player\.displayClientMessage\(message, false\) => player.sendSystemMessage(message)
 player\.displayClientMessage\(message, true\) => player.sendOverlayMessage(message)
 \bgraphics\.drawString\( => graphics.text(
+public void renderBackground\(@Nonnull GuiGraphicsExtractor => public void extractBackground(@Nonnull GuiGraphicsExtractor
+\bsuper\.renderBackground\( => super.extractBackground(
